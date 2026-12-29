@@ -24,6 +24,17 @@ To play against TypeSafe's Jev, copy `.env.example` to `.env.local`, set `TYPESA
 
 For Vercel, add `TYPESAFE_API_KEY` in the project's Environment Variables settings and redeploy. The key is read only by the route handler and is never sent to the browser.
 
+## Lab: private experiments
+
+Anything under `app/lab` ships with the site but needs a password. Visitors without it get a 401, and nothing links to it.
+
+1. Once: set `LAB_PASSWORD` to a long random value (`openssl rand -base64 24`) in Vercel's Environment Variables, then redeploy. Until it is set, `/lab` is a 404. `npm run dev` needs no password.
+2. Add `app/lab/<name>/page.tsx` as a server component whose first line is `await requireLab()` (from `@/lib/lab`), and list it in `app/lab/page.tsx`. Put interactive parts in a client component it renders.
+3. Put its API routes in `app/lab/<name>/api/route.ts`, with the same first line in every handler. The build fails if one is missing.
+4. To make it public, move the folder out of `app/lab` and drop the check.
+
+The password covers what the server returns, not the code. This repo is public, and so are `public/` and browser JavaScript, so keep keys in environment variables, load personal data at request time, and never commit it.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
